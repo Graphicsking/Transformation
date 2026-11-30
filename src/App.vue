@@ -1,8 +1,8 @@
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
   ChartNoAxesCombined, CircleCheck, Compass, Globe2,
-  GraduationCap, Landmark, Mail, Menu, Phone, PiggyBank, ShieldCheck, Wallet, X,
+  GraduationCap, Landmark, Mail, Menu, Phone, PiggyBank, Plus, ShieldCheck, Wallet, X,
 } from 'lucide-vue-next'
 
 const email = 'wealth.transformation@outlook.com'
@@ -17,11 +17,41 @@ const priorities = [
   { id: 'preserve', title: 'Preserve Wealth', icon: Landmark, details: ['Minimize taxation', 'Build a lasting family legacy'] },
 ]
 
+const steps = [
+  { title: 'Pick a priority', description: 'Choose the planning area you’d like to focus on first.' },
+  { title: 'Personalize your email', description: 'Open a draft with your chosen topic. Add a goal or question you’d like to discuss.' },
+  { title: 'Start the conversation', description: 'Send your note to Elizabeth, or give her a call if you prefer to talk.' },
+]
+
+const questions = [
+  { question: 'What can I talk to Elizabeth about?', answer: 'You can ask about cash flow, college planning, emergency savings, protecting your income and assets, building wealth, or preserving wealth for your family.' },
+  { question: 'Do I need to pick a priority before reaching out?', answer: 'You can email or call Elizabeth anytime. Choosing a priority adds the topic to your email draft, and you can mention any other topics you’d like to discuss.' },
+  { question: 'What should I include in my first message?', answer: 'Share the goal you’re working toward and one question you’d like to discuss first.' },
+  { question: 'Can I reach out from anywhere in the United States?', answer: 'Yes. Elizabeth serves clients in all 50 states.' },
+]
+
 const selectedId = ref('')
 const activePriority = computed(() => priorities.find(({ id }) => id === selectedId.value))
 const menuOpen = ref(false)
 const menuToggle = ref(null)
 const emailAction = ref(null)
+let revealObserver
+
+onMounted(() => {
+  if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+  revealObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      entry.target.classList.add('is-revealed')
+      revealObserver.unobserve(entry.target)
+    }
+  }, { threshold: 0.1 })
+
+  document.querySelectorAll('[data-reveal]').forEach(element => revealObserver.observe(element))
+})
+
+onUnmounted(() => revealObserver?.disconnect())
 
 const emailLink = computed(() => {
   const subject = activePriority.value
@@ -48,11 +78,19 @@ function closeMenu(restoreFocus = false) {
   menuOpen.value = false
   if (restoreFocus) menuToggle.value?.focus()
 }
+
+function navigateFromMenu(event) {
+  if (!menuOpen.value) return
+  const target = document.getElementById(event.currentTarget.hash.slice(1))
+  closeMenu()
+  target?.focus({ preventScroll: true })
+}
 </script>
 
 <template>
+  <div id="top"></div>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header id="top" class="site-header" @keydown.esc="menuOpen && closeMenu(true)">
+  <header class="site-header" @keydown.esc="menuOpen && closeMenu(true)">
     <div class="header-inner page-width">
       <a class="brand" href="#top" aria-label="Transformation home" @click="closeMenu()">
         <img src="/transformation-mark.webp" width="34" height="34" alt="">
@@ -73,16 +111,18 @@ function closeMenu(restoreFocus = false) {
       </button>
 
       <nav id="site-navigation" :class="['site-nav', { 'is-open': menuOpen }]" aria-label="Main navigation">
-        <a href="#planning" @click="closeMenu()">Planning areas</a>
-        <a href="#about" @click="closeMenu()">About Elizabeth</a>
-        <a class="mobile-contact" href="#contact" @click="closeMenu()">Get in touch</a>
+        <a href="#planning" @click="navigateFromMenu">Planning areas</a>
+        <a href="#how-it-works" @click="navigateFromMenu">How it works</a>
+        <a href="#faq" @click="navigateFromMenu">FAQ</a>
+        <a href="#about" @click="navigateFromMenu">About Elizabeth</a>
+        <a class="mobile-contact" href="#contact" @click="navigateFromMenu">Get in touch</a>
       </nav>
 
-      <a class="button button-header" href="#contact"><Mail :size="16" aria-hidden="true" /> Get in touch</a>
+      <a class="button button-outline header-contact" href="#contact"><Mail :size="16" aria-hidden="true" /> Get in touch</a>
     </div>
   </header>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-landscape" aria-hidden="true"></div>
 
@@ -117,7 +157,7 @@ function closeMenu(restoreFocus = false) {
           </div>
 
           <div class="priority-actions">
-            <p class="selection-hint" aria-live="polite">
+            <p class="selection-hint" aria-live="polite" aria-atomic="true">
               <CircleCheck v-if="activePriority" :size="16" aria-hidden="true" />
               {{ activePriority ? `Selected: ${activePriority.title}` : 'Choose one topic to personalize your email.' }}
             </p>
@@ -133,14 +173,14 @@ function closeMenu(restoreFocus = false) {
       </div>
     </section>
 
-    <section id="planning" class="planning-section page-width" aria-labelledby="planning-title">
-      <div class="section-intro">
+    <section id="planning" class="planning-section page-width" aria-labelledby="planning-title" tabindex="-1">
+      <div class="section-intro" data-reveal>
         <p class="eyebrow">Financial planning</p>
         <h2 id="planning-title">Six areas to plan for.</h2>
       </div>
 
       <ol class="planning-grid" role="list">
-        <li v-for="item in priorities" :key="item.id" class="planning-card">
+        <li v-for="item in priorities" :key="item.id" class="planning-card" data-reveal>
           <span class="icon-tile"><component :is="item.icon" :size="24" :stroke-width="1.65" aria-hidden="true" /></span>
           <h3>{{ item.title }}</h3>
           <ul class="planning-details">
@@ -158,17 +198,52 @@ function closeMenu(restoreFocus = false) {
       </ol>
     </section>
 
-    <section id="about" class="about-section page-width" aria-labelledby="about-title">
-      <div class="about-card">
+    <section id="how-it-works" class="process-section page-width" aria-labelledby="process-title" tabindex="-1">
+      <div class="process-shell">
+        <div class="section-intro" data-reveal>
+          <p class="eyebrow">How it works</p>
+          <h2 id="process-title">Start with what matters to you.</h2>
+          <a class="button button-outline" href="#priority"><Compass :size="17" aria-hidden="true" /> Choose a priority</a>
+        </div>
+
+        <ol class="process-steps" role="list">
+          <li v-for="(step, index) in steps" :key="step.title" data-reveal>
+            <span class="step-number" aria-hidden="true">{{ index + 1 }}</span>
+            <div>
+              <h3>{{ step.title }}</h3>
+              <p>{{ step.description }}</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section page-width" aria-labelledby="faq-title" tabindex="-1">
+      <div class="section-intro" data-reveal>
+        <h2 id="faq-title">Frequently asked questions</h2>
+      </div>
+      <div class="faq-list">
+        <details v-for="item in questions" :key="item.question" name="planning-faq" class="faq-item" data-reveal>
+          <summary>
+            {{ item.question }}
+            <Plus :size="20" aria-hidden="true" />
+          </summary>
+          <p class="faq-answer">{{ item.answer }}</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="about" class="about-section page-width" aria-labelledby="about-title" tabindex="-1">
+      <div class="about-card" data-reveal>
         <div class="about-art">
           <img src="/transformation-logo.webp" alt="Transformation. Build, Believe, Become." width="590" height="553" loading="lazy">
         </div>
-        <div id="contact" class="about-copy">
+        <div id="contact" class="about-copy" tabindex="-1">
           <p class="eyebrow">Licensed Financial Professional</p>
           <h2 id="about-title">Elizabeth<br>Gicharu</h2>
           <p class="about-invite">Let’s talk about your financial goals.</p>
           <address class="contact-links">
-            <a :href="`mailto:${email}`"><Mail :size="19" aria-hidden="true" />{{ email }}</a>
+            <a :href="`mailto:${email}`"><Mail :size="19" aria-hidden="true" /><span>{{ email }}</span></a>
             <a :href="phoneLink"><Phone :size="19" aria-hidden="true" />{{ phone }}</a>
           </address>
           <p class="about-coverage"><Globe2 :size="16" aria-hidden="true" /> Servicing all 50 states</p>
