@@ -477,10 +477,10 @@ p, h1, h2, h3 { margin: 0; }
     z-index: -1;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(
+    background: var(--process-shimmer, linear-gradient(
       108deg,
       transparent 19%, #ba783810 37%, #ffd49a1b 51%, #bb793913 63%, transparent 81%
-    );
+    ));
     content: "";
     animation: process-shimmer 12s ease-in-out infinite alternate;
   }
@@ -697,7 +697,14 @@ p, h1, h2, h3 { margin: 0; }
 :root[data-theme="light"] .planning-card:hover { box-shadow: 0 12px 30px #7750331f; }
 :root[data-theme="light"] .planning-details li::marker { color: var(--gold); }
 :root[data-theme="light"] .card-action { text-decoration-color: currentColor; }
-:root[data-theme="light"] .process-shell { background: radial-gradient(ellipse at 7% 7%, #f9e8d2, transparent 75%), var(--surface); }
+:root[data-theme="light"] .process-shell {
+  --process-shimmer: linear-gradient(
+    108deg,
+    transparent 18%, #bd7d372d 35%, #d396434d 44%, #fff0bfdf 49%,
+    #fffdf3f2 52%, #ddb15466 59%, #bd7d372d 68%, transparent 83%
+  );
+  background: radial-gradient(ellipse at 7% 7%, #f9e8d2, transparent 75%), var(--surface);
+}
 :root[data-theme="light"] .faq-item[open] { background: #fff3e4; }
 :root[data-theme="light"] .about-card { background: linear-gradient(120deg, #f8ebdb, var(--surface) 62%); }
 :root[data-theme="light"] :is(.process-shell, .about-card, .about-art) { border-color: var(--border); }
