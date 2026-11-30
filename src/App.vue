@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
   ChartNoAxesCombined, CircleCheck, Compass, Globe2,
-  GraduationCap, Landmark, Mail, Menu, Phone, PiggyBank, Plus, ShieldCheck, Wallet, X,
+  GraduationCap, Landmark, Mail, Menu, Pause, Phone, PiggyBank, Play, Plus, ShieldCheck, Wallet, X,
 } from 'lucide-vue-next'
 
 const email = 'wealth.transformation@outlook.com'
@@ -35,10 +35,27 @@ const activePriority = computed(() => priorities.find(({ id }) => id === selecte
 const menuOpen = ref(false)
 const menuToggle = ref(null)
 const emailAction = ref(null)
+const prefersReducedMotion = ref(true)
+const motionOverride = ref(null)
+const heroMotion = computed(() => motionOverride.value ?? (prefersReducedMotion.value ? 'off' : 'playing'))
+let motionPreference
 let revealObserver
 
+function updateMotionPreference(event) {
+  prefersReducedMotion.value = event.matches
+  motionOverride.value = null
+}
+
+function toggleHeroMotion() {
+  motionOverride.value = heroMotion.value === 'playing' ? 'paused' : 'playing'
+}
+
 onMounted(() => {
-  if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  updateMotionPreference(motionPreference)
+  motionPreference.addEventListener?.('change', updateMotionPreference)
+
+  if (!window.IntersectionObserver || prefersReducedMotion.value) return
 
   revealObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -51,7 +68,10 @@ onMounted(() => {
   document.querySelectorAll('[data-reveal]').forEach(element => revealObserver.observe(element))
 })
 
-onUnmounted(() => revealObserver?.disconnect())
+onUnmounted(() => {
+  motionPreference?.removeEventListener?.('change', updateMotionPreference)
+  revealObserver?.disconnect()
+})
 
 const emailLink = computed(() => {
   const subject = activePriority.value
@@ -123,13 +143,22 @@ function navigateFromMenu(event) {
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero" :data-motion="heroMotion" aria-labelledby="hero-title">
       <div class="hero-landscape" aria-hidden="true"></div>
+      <div class="hero-lightfield" aria-hidden="true"></div>
 
       <div class="hero-inner page-width">
         <div class="hero-copy">
-          <div class="coverage"><Globe2 :size="15" aria-hidden="true" /> Servicing all 50 states</div>
-          <h1 id="hero-title">Build a brighter<br><span>financial future.</span></h1>
+          <div class="hero-meta">
+            <div class="coverage"><Globe2 :size="15" aria-hidden="true" /> Servicing all 50 states</div>
+            <button class="motion-toggle" type="button" @click="toggleHeroMotion">
+              <Pause v-if="heroMotion === 'playing'" :size="15" aria-hidden="true" />
+              <Play v-else :size="15" aria-hidden="true" />
+              {{ heroMotion === 'playing' ? 'Pause motion' : 'Play motion' }}
+            </button>
+          </div>
+          <h1 id="hero-title">Build a brighter<br><span class="hero-headline-accent">financial future.</span></h1>
+          <div class="hero-accent-line" aria-hidden="true"></div>
           <p>Meet Elizabeth Gicharu, Licensed Financial Professional.<br class="desktop-break"> Let’s build a plan around what matters most to you.</p>
         </div>
 
