@@ -8,6 +8,8 @@ import {
 const email = 'wealth.transformation@outlook.com'
 const phone = '+1 (978) 758-4747'
 const phoneLink = 'tel:+19787584747'
+const brandMark = `${import.meta.env.BASE_URL}transformation-mark.webp`
+const brandLogo = `${import.meta.env.BASE_URL}transformation-logo.webp`
 const priorities = [
   { id: 'cash-flow', title: 'Increase Cash Flow', icon: Wallet, details: ['Earn additional income', 'Manage expenses'] },
   { id: 'college', title: 'College Planning', icon: GraduationCap, details: ["Prepare for your children's future"] },
@@ -93,7 +95,7 @@ function navigateFromMenu(event) {
   <header class="site-header" @keydown.esc="menuOpen && closeMenu(true)">
     <div class="header-inner page-width">
       <a class="brand" href="#top" aria-label="Transformation home" @click="closeMenu()">
-        <img src="/transformation-mark.webp" width="34" height="34" alt="">
+        <img :src="brandMark" width="34" height="34" alt="">
         <span>Transformation</span>
       </a>
 
@@ -237,7 +239,7 @@ function navigateFromMenu(event) {
     <section id="about" class="about-section page-width" aria-labelledby="about-title" tabindex="-1">
       <div class="about-card" data-reveal>
         <div class="about-art">
-          <img src="/transformation-logo.webp" alt="Transformation. Build, Believe, Become." width="590" height="553" loading="lazy">
+          <img :src="brandLogo" alt="Transformation. Build, Believe, Become." width="590" height="553" loading="lazy">
         </div>
         <div id="contact" class="about-copy" tabindex="-1">
           <p class="eyebrow">Licensed Financial Professional</p>
@@ -256,7 +258,7 @@ function navigateFromMenu(event) {
   <footer class="site-footer">
     <div class="footer-inner page-width">
       <a class="brand" href="#top" aria-label="Transformation, back to top">
-        <img src="/transformation-mark.webp" width="30" height="30" alt="">
+        <img :src="brandMark" width="30" height="30" alt="">
         <span>Transformation</span>
       </a>
       <p>Build, Believe, Become.</p>
