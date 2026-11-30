@@ -476,10 +476,10 @@ p, h1, h2, h3 { margin: 0; }
     pointer-events: none;
     background: linear-gradient(
       108deg,
-      transparent 24%, #be78401a 40%, #ffcb8130 49%, #e6a45b27 53%, #ae682615 64%, transparent 76%
+      transparent 19%, #ba783810 37%, #ffd49a1b 51%, #bb793913 63%, transparent 81%
     );
     content: "";
-    animation: process-shimmer 5.6s ease-in-out infinite alternate;
+    animation: process-shimmer 12s ease-in-out infinite alternate;
   }
   .is-revealed { animation: appear-up .55s cubic-bezier(.2, .65, .3, 1) backwards; }
   .planning-card:nth-child(3n + 2) { animation-delay: 50ms; }
