@@ -335,6 +335,9 @@ p, h1, h2, h3 { margin: 0; }
 .process-section, .faq-section, .about-section { padding-bottom: var(--section-gap); }
 
 .process-shell {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   display: grid;
   grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
   align-items: center;
@@ -466,6 +469,18 @@ p, h1, h2, h3 { margin: 0; }
   .priority-panel {
     animation: appear-up .72s .1s cubic-bezier(.2, .65, .3, 1) both, priority-stroke 4.2s linear infinite;
   }
+  .process-shell::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      108deg,
+      transparent 24%, #be78401a 40%, #ffcb8130 49%, #e6a45b27 53%, #ae682615 64%, transparent 76%
+    );
+    content: "";
+    animation: process-shimmer 5.6s ease-in-out infinite alternate;
+  }
   .is-revealed { animation: appear-up .55s cubic-bezier(.2, .65, .3, 1) backwards; }
   .planning-card:nth-child(3n + 2) { animation-delay: 50ms; }
   .planning-card:nth-child(3n + 3) { animation-delay: 100ms; }
@@ -500,6 +515,11 @@ p, h1, h2, h3 { margin: 0; }
 
 @keyframes priority-stroke {
   to { --priority-stroke-angle: 360deg; }
+}
+
+@keyframes process-shimmer {
+  from { transform: translateX(-88%); }
+  to { transform: translateX(88%); }
 }
 
 @keyframes confirm-choice {
