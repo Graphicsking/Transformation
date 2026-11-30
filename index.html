@@ -3,7 +3,18 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#100e0d">
+    <meta name="theme-color" content="#100e0d" data-light="#fcf7f0" data-dark="#100e0d">
+    <script>
+      try {
+        if (localStorage.getItem('transformation-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          const themeColor = document.querySelector('meta[name="theme-color"]')
+          themeColor.content = themeColor.dataset.light
+        }
+      } catch {
+        // Keep the default theme when storage is unavailable.
+      }
+    </script>
     <meta name="description" content="Explore six financial planning priorities with Elizabeth Gicharu, Licensed Financial Professional. Servicing all 50 states.">
     <link rel="preload" as="image" href="/financial-horizon.webp">
     <link rel="icon" type="image/webp" href="/transformation-mark.webp">

@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
   ChartNoAxesCombined, CircleCheck, Compass, Globe2,
-  GraduationCap, Landmark, Mail, Menu, Phone, PiggyBank, Plus, ShieldCheck, Wallet, X,
+  GraduationCap, Landmark, Mail, Menu, Phone, PiggyBank, Plus, ShieldCheck, Sun, Wallet, X,
 } from 'lucide-vue-next'
 
 const email = 'wealth.transformation@outlook.com'
@@ -34,8 +34,11 @@ const questions = [
 
 const selectedId = ref('')
 const activePriority = computed(() => priorities.find(({ id }) => id === selectedId.value))
+const lightMode = ref(document.documentElement.dataset.theme === 'light')
+const themeColor = document.querySelector('meta[name="theme-color"]')
 const menuOpen = ref(false)
 const menuToggle = ref(null)
+const siteNavigation = ref(null)
 const emailAction = ref(null)
 let revealObserver
 
@@ -76,6 +79,26 @@ async function chooseFromCard(id) {
   document.getElementById('priority').scrollIntoView({ block: 'start' })
 }
 
+function toggleTheme() {
+  lightMode.value = !lightMode.value
+  const theme = lightMode.value ? 'light' : 'dark'
+  document.documentElement.dataset.theme = theme
+  themeColor.content = themeColor.dataset[theme]
+  try {
+    localStorage.setItem('transformation-theme', theme)
+  } catch {
+    // The theme still applies for this visit.
+  }
+}
+
+async function toggleMenu() {
+  menuOpen.value = !menuOpen.value
+  if (menuOpen.value) {
+    await nextTick()
+    siteNavigation.value.querySelector('a')?.focus()
+  }
+}
+
 function closeMenu(restoreFocus = false) {
   menuOpen.value = false
   if (restoreFocus) menuToggle.value?.focus()
@@ -99,20 +122,7 @@ function navigateFromMenu(event) {
         <span>Transformation</span>
       </a>
 
-      <button
-        ref="menuToggle"
-        class="menu-toggle"
-        type="button"
-        :aria-expanded="menuOpen"
-        aria-controls="site-navigation"
-        :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
-        @click="menuOpen = !menuOpen"
-      >
-        <X v-if="menuOpen" :size="23" aria-hidden="true" />
-        <Menu v-else :size="23" aria-hidden="true" />
-      </button>
-
-      <nav id="site-navigation" :class="['site-nav', { 'is-open': menuOpen }]" aria-label="Main navigation">
+      <nav id="site-navigation" ref="siteNavigation" :class="['site-nav', { 'is-open': menuOpen }]" aria-label="Main navigation">
         <a href="#planning" @click="navigateFromMenu">Planning areas</a>
         <a href="#how-it-works" @click="navigateFromMenu">How it works</a>
         <a href="#faq" @click="navigateFromMenu">FAQ</a>
@@ -120,7 +130,25 @@ function navigateFromMenu(event) {
         <a class="mobile-contact" href="#contact" @click="navigateFromMenu">Get in touch</a>
       </nav>
 
-      <a class="button button-outline header-contact" href="#contact"><Mail :size="16" aria-hidden="true" /> Get in touch</a>
+      <div class="header-actions">
+        <button class="button button-outline theme-toggle" type="button" aria-label="Light mode" :aria-pressed="lightMode" @click="toggleTheme">
+          <Sun :size="18" aria-hidden="true" />
+          <span>Light mode</span>
+        </button>
+        <a class="button button-outline header-contact" href="#contact"><Mail :size="16" aria-hidden="true" /> Get in touch</a>
+        <button
+          ref="menuToggle"
+          class="menu-toggle"
+          type="button"
+          :aria-expanded="menuOpen"
+          aria-controls="site-navigation"
+          :aria-label="menuOpen ? 'Close menu' : 'Open menu'"
+          @click="toggleMenu"
+        >
+          <X v-if="menuOpen" :size="23" aria-hidden="true" />
+          <Menu v-else :size="23" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   </header>
 
